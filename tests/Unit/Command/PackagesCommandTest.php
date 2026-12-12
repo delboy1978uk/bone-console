@@ -123,7 +123,8 @@ class PackagesCommandTest extends Unit
         $tester->execute(['package' => 'delboy1978uk/bone-doctrine']);
 
         $this->assertEquals(0, $tester->getStatusCode());
-        $this->assertStringContainsString('Package delboy1978uk/bone-doctrine is already in `config/packages.php`', $tester->getDisplay());
+        // SymfonyStyle wraps the warning, so compare with the whitespace collapsed
+        $this->assertStringContainsString('Package delboy1978uk/bone-doctrine is already in `config/packages.php`', preg_replace('/\s+/', ' ', $tester->getDisplay()));
 
         $this->assertEmpty($this->commandInstance->processes);
     }
@@ -153,6 +154,11 @@ class PackagesCommandTest extends Unit
 
     public function testDisablePackage()
     {
+        // listed before the app package, as an install leaves it
+        file_put_contents(
+            $this->tempDir . '/config/packages.php',
+            "<?php\n\nreturn [\n    'packages' => ['Bone\\BoneDoctrine\\BoneDoctrinePackage', 'App\\AppPackage']\n];"
+        );
         $command = new class(['Bone\\BoneDoctrine\\BoneDoctrinePackage']) extends PackagesCommand
         {
             use RecordsProcesses;
@@ -172,6 +178,27 @@ class PackagesCommandTest extends Unit
 
         $packages = include 'config/packages.php';
         $this->assertNotContains('Bone\\BoneDoctrine\\BoneDoctrinePackage', $packages['packages']);
+        $this->assertContains('App\\AppPackage', $packages['packages']);
+    }
+
+    public function testErrorIsReported()
+    {
+        $command = new class([]) extends PackagesCommand
+        {
+            public function runProcess(\Symfony\Component\Console\Style\SymfonyStyle $io, array $args): \Symfony\Component\Process\Process
+            {
+                throw new \RuntimeException('composer is missing');
+            }
+        };
+
+        $application = new Application();
+        $application->addCommand($command);
+
+        $tester = new CommandTester($command);
+        $tester->execute(['package' => 'boneframework/debug-bar']);
+
+        $this->assertEquals(1, $tester->getStatusCode());
+        $this->assertStringContainsString('composer is missing', $tester->getDisplay());
     }
 
     public function testEnablePackage()

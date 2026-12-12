@@ -189,6 +189,7 @@ class PostInstallCommandTest extends Unit
         $application = new Application();
         $application->addCommand($command);
 
+        FakeFullPackage::reset();
         $tester = new CommandTester($command);
         $tester->execute(['package' => FakeFullPackage::class]);
 
@@ -321,5 +322,29 @@ class PostInstallCommandTest extends Unit
         $tester->execute(['package' => 'NonExistent\\Package']);
 
         $this->assertEquals(1, $tester->getStatusCode());
+    }
+
+    public function testDoctrineIsDetectedFromItsPackageClass()
+    {
+        // hasDoctrine() not overridden: bone-doctrine isn't installed in bone-console itself
+        $command = new class extends PostInstallCommand
+        {
+            use RecordsProcesses;
+
+            public function __construct()
+            {
+                parent::__construct('packages:post-install');
+            }
+        };
+
+        $application = new Application();
+        $application->addCommand($command);
+
+        $tester = new CommandTester($command);
+        $tester->execute(['package' => FakePackage::class]);
+
+        $this->assertEquals(0, $tester->getStatusCode());
+        $this->assertNotContains(['vendor/bin/bone', 'm:diff'], $command->processes);
+        $this->assertContains(['vendor/bin/bone', 'assets:deploy'], $command->processes);
     }
 }

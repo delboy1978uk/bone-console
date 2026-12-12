@@ -168,4 +168,20 @@ class DebugContainerCommandTest extends Unit
         $this->assertStringContainsString('object_key', $tester->getDisplay());
         $this->assertStringContainsString('Object of class', $tester->getDisplay());
     }
+
+    public function testOtherTypeShowsTheTypeName()
+    {
+        $container = new Container();
+        $container['handle'] = fopen('php://memory', 'r');
+
+        $command = new DebugContainerCommand($container);
+        $application = new Application();
+        $application->addCommand($command);
+
+        $tester = new CommandTester($command);
+        $tester->execute(['key' => 'handle']);
+
+        $this->assertEquals(0, $tester->getStatusCode());
+        $this->assertStringContainsString('resource', $tester->getDisplay());
+    }
 }

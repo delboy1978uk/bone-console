@@ -25,11 +25,8 @@ trait RecordsProcesses
                 return $this->succeeds;
             }
         };
-        $process->enableOutput();
-        $process->run(function ($type, $buffer) use ($io): void {
-            $io->write($buffer);
-        });
 
+        // recorded, never run: no real composer or vendor/bin/bone in a test
         return $process;
     }
 

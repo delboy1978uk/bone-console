@@ -20,7 +20,8 @@ class FakeFullPackage implements
     public static array $postInstallCalls = [];
     public static array $postFixturesCalls = [];
 
-    public function __construct()
+    /** The command creates a new instance per step, so the records are cleared by the test, not here. */
+    public static function reset(): void
     {
         self::$postInstallCalls = [];
         self::$postFixturesCalls = [];
