@@ -19,7 +19,7 @@ class PostInstallCommandTest extends Unit
 
     private string $cwd;
     private string $tempDir;
-
+    private object $commandInstance;
     protected function _before()
     {
         $this->cwd = getcwd();
@@ -58,6 +58,8 @@ class PostInstallCommandTest extends Unit
             }
         };
 
+        $this->commandInstance = $command;
+
         $application = new Application();
         $application->addCommand($command);
 
@@ -89,6 +91,8 @@ class PostInstallCommandTest extends Unit
             }
         };
 
+        $this->commandInstance = $command;
+
         $application = new Application();
         $application->addCommand($command);
 
@@ -102,7 +106,6 @@ class PostInstallCommandTest extends Unit
         $this->assertContains(FakeDependentPackage::class, $packages['packages']);
         $this->assertContains('App\\AppPackage', $packages['packages']);
     }
-
     public function testSettingsCopy()
     {
         $command = new class extends PostInstallCommand
@@ -119,6 +122,8 @@ class PostInstallCommandTest extends Unit
                 parent::__construct('packages:post-install');
             }
         };
+
+        $this->commandInstance = $command;
 
         $application = new Application();
         $application->addCommand($command);
@@ -150,6 +155,8 @@ class PostInstallCommandTest extends Unit
             }
         };
 
+        $this->commandInstance = $command;
+
         $application = new Application();
         $application->addCommand($command);
 
@@ -176,6 +183,8 @@ class PostInstallCommandTest extends Unit
                 parent::__construct('packages:post-install');
             }
         };
+
+        $this->commandInstance = $command;
 
         $application = new Application();
         $application->addCommand($command);
@@ -206,6 +215,8 @@ class PostInstallCommandTest extends Unit
             }
         };
 
+        $this->commandInstance = $command;
+
         $application = new Application();
         $application->addCommand($command);
 
@@ -214,9 +225,9 @@ class PostInstallCommandTest extends Unit
 
         $this->assertEquals(0, $tester->getStatusCode());
 
-        $this->assertContains(['vendor/bin/bone', 'm:diff'], $this->processes);
-        $this->assertContains(['vendor/bin/bone', 'm:migrate'], $this->processes);
-        $this->assertContains(['vendor/bin/bone', 'm:generate-proxies'], $this->processes);
+        $this->assertContains(['vendor/bin/bone', 'm:diff'], $this->commandInstance->processes);
+        $this->assertContains(['vendor/bin/bone', 'm:migrate'], $this->commandInstance->processes);
+        $this->assertContains(['vendor/bin/bone', 'm:generate-proxies'], $this->commandInstance->processes);
     }
 
     public function testNoDoctrineMigrations()
@@ -236,6 +247,8 @@ class PostInstallCommandTest extends Unit
             }
         };
 
+        $this->commandInstance = $command;
+
         $application = new Application();
         $application->addCommand($command);
 
@@ -244,9 +257,9 @@ class PostInstallCommandTest extends Unit
 
         $this->assertEquals(0, $tester->getStatusCode());
 
-        $this->assertNotContains(['vendor/bin/bone', 'm:diff'], $this->processes);
-        $this->assertNotContains(['vendor/bin/bone', 'm:migrate'], $this->processes);
-        $this->assertNotContains(['vendor/bin/bone', 'm:generate-proxies'], $this->processes);
+        $this->assertNotContains(['vendor/bin/bone', 'm:diff'], $this->commandInstance->processes);
+        $this->assertNotContains(['vendor/bin/bone', 'm:migrate'], $this->commandInstance->processes);
+        $this->assertNotContains(['vendor/bin/bone', 'm:generate-proxies'], $this->commandInstance->processes);
     }
 
     public function testEnableOnly()
@@ -266,6 +279,8 @@ class PostInstallCommandTest extends Unit
             }
         };
 
+        $this->commandInstance = $command;
+
         $application = new Application();
         $application->addCommand($command);
 
@@ -274,7 +289,7 @@ class PostInstallCommandTest extends Unit
 
         $this->assertEquals(0, $tester->getStatusCode());
 
-        $this->assertEmpty($this->processes);
+        $this->assertEmpty($this->commandInstance->processes);
 
         $packages = include 'config/packages.php';
         $this->assertContains(FakePackage::class, $packages['packages']);
@@ -296,6 +311,8 @@ class PostInstallCommandTest extends Unit
                 parent::__construct('packages:post-install');
             }
         };
+
+        $this->commandInstance = $command;
 
         $application = new Application();
         $application->addCommand($command);

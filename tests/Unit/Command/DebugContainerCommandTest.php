@@ -124,7 +124,11 @@ class DebugContainerCommandTest extends Unit
         $this->assertStringContainsString('bool_true', $tester->getDisplay());
         $this->assertStringContainsString('true', $tester->getDisplay());
 
-        $tester2 = new CommandTester($command);
+        $command2 = new DebugContainerCommand($container);
+        $application2 = new Application();
+        $application2->addCommand($command2);
+
+        $tester2 = new CommandTester($command2);
         $tester2->execute(['key' => 'bool_false']);
 
         $this->assertStringContainsString('false', $tester2->getDisplay());
