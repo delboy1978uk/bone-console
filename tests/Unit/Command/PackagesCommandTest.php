@@ -40,7 +40,7 @@ class PackagesCommandTest extends Unit
 
     public function testListPackages()
     {
-        $command = new class extends PackagesCommand
+        $command = new class(['Bone\\BoneDoctrine\\BoneDoctrinePackage']) extends PackagesCommand
         {
             use RecordsProcesses;
 
@@ -55,7 +55,6 @@ class PackagesCommandTest extends Unit
 
         $tester = new CommandTester($command);
         $tester->execute([]);
-
         $this->assertEquals(0, $tester->getStatusCode());
         $this->assertStringContainsString('Installed packages:', $tester->getDisplay());
         $this->assertStringContainsString('Available packages:', $tester->getDisplay());
@@ -65,14 +64,9 @@ class PackagesCommandTest extends Unit
 
     public function testInstallAvailablePackage()
     {
-        $command = new class extends PackagesCommand
+        $command = new class(['Bone\\BoneDoctrine\\BoneDoctrinePackage']) extends PackagesCommand
         {
             use RecordsProcesses;
-
-            public function __construct(array $installedPackages)
-            {
-                parent::__construct($installedPackages);
-            }
         };
 
         $application = new Application();
@@ -93,14 +87,9 @@ class PackagesCommandTest extends Unit
     public function testInstallFailedPackage()
     {
         $this->setSucceeds(false);
-        $command = new class extends PackagesCommand
+        $command = new class(['Bone\\BoneDoctrine\\BoneDoctrinePackage']) extends PackagesCommand
         {
             use RecordsProcesses;
-
-            public function __construct(array $installedPackages)
-            {
-                parent::__construct($installedPackages);
-            }
         };
 
         $application = new Application();
@@ -118,14 +107,9 @@ class PackagesCommandTest extends Unit
 
     public function testAlreadyInstalledPackage()
     {
-        $command = new class extends PackagesCommand
+        $command = new class(['Bone\\BoneDoctrine\\BoneDoctrinePackage']) extends PackagesCommand
         {
             use RecordsProcesses;
-
-            public function __construct(array $installedPackages)
-            {
-                parent::__construct($installedPackages);
-            }
         };
 
         $application = new Application();
@@ -142,14 +126,9 @@ class PackagesCommandTest extends Unit
 
     public function testRemovePackage()
     {
-        $command = new class extends PackagesCommand
+        $command = new class(['Bone\\BoneDoctrine\\BoneDoctrinePackage']) extends PackagesCommand
         {
             use RecordsProcesses;
-
-            public function __construct(array $installedPackages)
-            {
-                parent::__construct($installedPackages);
-            }
         };
 
         $application = new Application();
@@ -168,14 +147,9 @@ class PackagesCommandTest extends Unit
 
     public function testDisablePackage()
     {
-        $command = new class extends PackagesCommand
+        $command = new class(['Bone\\BoneDoctrine\\BoneDoctrinePackage']) extends PackagesCommand
         {
             use RecordsProcesses;
-
-            public function __construct(array $installedPackages)
-            {
-                parent::__construct($installedPackages);
-            }
         };
 
         $application = new Application();
@@ -194,14 +168,9 @@ class PackagesCommandTest extends Unit
 
     public function testEnablePackage()
     {
-        $command = new class extends PackagesCommand
+        $command = new class(['Bone\\BoneDoctrine\\BoneDoctrinePackage']) extends PackagesCommand
         {
             use RecordsProcesses;
-
-            public function __construct(array $installedPackages)
-            {
-                parent::__construct($installedPackages);
-            }
         };
 
         $application = new Application();

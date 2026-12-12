@@ -25,7 +25,7 @@ trait RecordsProcesses
         $reflection = new \ReflectionClass($process);
         $property = $reflection->getProperty('status');
         $property->setAccessible(true);
-        $property->setValue($process, $this->succeeds ? Process::STATUS_OK : Process::STATUS_ERROR);
+        $property->setValue($process, $this->succeeds ? 'completed' : 'error');
 
         return $process;
     }
