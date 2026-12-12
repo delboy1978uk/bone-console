@@ -72,7 +72,7 @@ class PostInstallCommand extends AbstractPackageCommand
                 }
             }
 
-            if (class_exists('Bone\BoneDoctrine\BoneDoctrinePackage')) {
+            if ($this->hasDoctrine()) {
                 $io->writeln('Generating database migrations.');
                 $this->runProcess($io, ['vendor/bin/bone', 'm:diff']);
 
@@ -112,6 +112,11 @@ class PostInstallCommand extends AbstractPackageCommand
         }
     }
 
+
+    protected function hasDoctrine(): bool
+    {
+        return class_exists('Bone\BoneDoctrine\BoneDoctrinePackage');
+    }
 
     private function enablePackage(string $package): array
     {
