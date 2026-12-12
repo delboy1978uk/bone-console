@@ -54,7 +54,7 @@ class PostInstallCommand extends AbstractPackageCommand
 
                 if ($instance instanceof DefaultSettingsProviderInterface) {
                     $path = realpath($instance->getSettingsFileName());
-                    $fileName = end(explode('/', $path));
+                    $fileName = basename($path);
                     $configFile = 'config/' . $fileName;
 
                     if (!file_exists($configFile)) {
@@ -63,7 +63,7 @@ class PostInstallCommand extends AbstractPackageCommand
 
                         $io->info('Settings saved to ' . $configFile . ' successfully.');
                     } else {
-                        $io->warning('Settings already exist in ' . $configFile . 'ignoring.');
+                        $io->warning('Settings already exist in ' . $configFile . ' ignoring.');
                     }
                 }
 
