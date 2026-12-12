@@ -15,17 +15,20 @@ trait RecordsProcesses
     public function runProcess(SymfonyStyle $io, array $args): Process
     {
         $this->processes[] = $args;
-        $process = new Process($args);
+        $process = new class($args, $this->succeeds) extends Process {
+            private bool $succeeds;
+            public function __construct(array $args, bool $succeeds) {
+                $this->succeeds = $succeeds;
+                parent::__construct($args);
+            }
+            public function isSuccessful(): bool {
+                return $this->succeeds;
+            }
+        };
         $process->enableOutput();
         $process->run(function ($type, $buffer) use ($io): void {
             $io->write($buffer);
         });
-
-        // Override isSuccessful to use our flag
-        $reflection = new \ReflectionClass($process);
-        $property = $reflection->getProperty('status');
-        $property->setAccessible(true);
-        $property->setValue($process, $this->succeeds ? 'completed' : 'error');
 
         return $process;
     }
