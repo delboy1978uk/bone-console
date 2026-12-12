@@ -65,17 +65,19 @@ class DebugContainerCommand extends Command
         switch ($type) {
             case 'boolean':
                 return $value ? 'true' : 'false';
-                break;
             case 'float':
+            case 'double':
             case 'integer':
             case 'string':
                 return (string) $value;
-                break;
             case 'array':
                 return json_encode($value, JSON_PRETTY_PRINT);
-                break;
             case 'object':
                 return 'Object of class ' . \get_class($value);
+            case 'NULL':
+                return 'null';
+            default:
+                return $type;
         }
     }
 }
