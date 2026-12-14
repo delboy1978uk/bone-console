@@ -31,5 +31,5 @@ $app = $container->get(ConsoleApplication::class);
 $packages = $container->get('packages');
 $booty = new BootyCommand('assets', $packages, $composer);
 $booty->setName('assets:deploy');
-$app->add($booty);
+$app->addCommand($booty);
 $app->run();
